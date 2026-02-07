@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Continue...</title>
+    <style>
+        :root {
+            --bg-color: #050505;
+            --horror-red: #8b0000;
+            --ghost-white: #f0f0f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* Calm Intro State */
+        #intro {
+            text-align: center;
+            transition: opacity 0.3s ease;
+        }
+
+        .calm-text {
+            color: #444;
+            font-size: 1.2rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            animation: pulse 4s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.2; transform: scale(0.98); }
+            50% { opacity: 0.8; transform: scale(1); }
+        }
+
+        /* Scare Container */
+        #scare-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none; /* Hidden until triggered */
+            justify-content: center;
+            align-items: center;
+            background-color: black;
+            z-index: 999;
+        }
+
+        /* The Scary Face (Vector) */
+        .face {
+            width: 100%;
+            max-width: 500px;
+            filter: drop-shadow(0 0 20px var(--horror-red));
+        }
+
+        /* Shake Animation */
+        .shake {
+            animation: shake 0.1s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(5px, 5px) rotate(0deg); }
+            20% { transform: translate(-5px, -10px) rotate(-2deg); }
+            40% { transform: translate(-15px, 0px) rotate(2deg); }
+            60% { transform: translate(15px, 10px) rotate(0deg); }
+            80% { transform: translate(5px, -5px) rotate(-1deg); }
+            100% { transform: translate(-5px, 10px) rotate(1deg); }
+        }
+
+        /* Flash Animation */
+        .flash {
+            animation: flash-bg 0.05s infinite;
+        }
+
+        @keyframes flash-bg {
+            0% { background-color: #000; }
+            50% { background-color: #200; }
+            100% { background-color: #000; }
+        }
+
+        /* Red Vignette Glow */
+        .red-glow {
+            box-shadow: inset 0 0 150px 50px var(--horror-red);
+        }
+
+        /* Post-Scare Message */
+        #end-message {
+            display: none;
+            color: var(--horror-red);
+            font-size: 3rem;
+            font-weight: bold;
+            text-shadow: 0 0 10px black;
+            z-index: 1001;
+            transform: skew(-10deg);
+        }
+
+        .blood-drip {
+            animation: drip 2s forwards;
+        }
+
+        @keyframes drip {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body id="body">
+
+    <!-- Calm Start -->
+    <div id="intro">
+        <p class="calm-text">Tap to continue</p>
+    </div>
+
+    <!-- The Scare -->
+    <div id="scare-layer">
+        <svg class="face" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <!-- Creepy stylized skull/face -->
+            <path d="M100 20 C60 20 30 50 30 90 C30 130 50 170 100 170 C150 170 170 130 170 90 C170 50 140 20 100 20 Z" fill="#eee" />
+            <!-- Eyes -->
+            <circle cx="70" cy="85" r="15" fill="black" />
+            <circle cx="130" cy="85" r="15" fill="black" />
+            <!-- Pupils -->
+            <circle cx="70" cy="85" r="4" fill="red">
+                <animate attributeName="r" values="3;6;3" dur="0.1s" repeatCount="indefinite" />
+            </circle>
+            <circle cx="130" cy="85" r="4" fill="red">
+                <animate attributeName="r" values="3;6;3" dur="0.1s" repeatCount="indefinite" />
+            </circle>
+            <!-- Mouth -->
+            <path d="M60 130 Q100 160 140 130" stroke="black" stroke-width="8" fill="transparent" />
+            <path d="M65 130 L65 140 M80 135 L80 145 M100 138 L100 148 M120 135 L120 145 M135 130 L135 140" stroke="black" stroke-width="2" />
+        </svg>
+    </div>
+
+    <!-- Final Message -->
+    <div id="end-message">Got you 😈</div>
+
+    <script>
+        const body = document.getElementById('body');
+        const intro = document.getElementById('intro');
+        const scareLayer = document.getElementById('scare-layer');
+        const endMessage = document.getElementById('end-message');
+        
+        let hasTriggered = false;
+
+        function triggerScare() {
+            if (hasTriggered) return;
+            hasTriggered = true;
+
+            // 1. Remove intro
+            intro.style.display = 'none';
+
+            // 2. Show scare layer immediately
+            scareLayer.style.display = 'flex';
+            
+            // 3. Apply effects
+            body.classList.add('shake');
+            scareLayer.classList.add('flash', 'red-glow');
+
+            // 4. Haptic Feedback (vibrate if supported on mobile)
+            if ("vibrate" in navigator) {
+                navigator.vibrate([100, 50, 100, 50, 300]);
+            }
+
+            // 5. Sequence the end
+            setTimeout(() => {
+                // Stop the intense flashing/shaking
+                scareLayer.style.display = 'none';
+                body.classList.remove('shake');
+                
+                // Show final message
+                body.style.backgroundColor = 'black';
+                endMessage.style.display = 'block';
+                endMessage.classList.add('blood-drip');
+            }, 1200); // 1.2 seconds of horror
+        }
+
+        // Listen for tap or click
+        window.addEventListener('click', triggerScare);
+        window.addEventListener('touchstart', triggerScare);
+    </script>
+</body>
+</html>
